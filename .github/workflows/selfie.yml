@@ -1,0 +1,23 @@
+name: Selfie
+on:
+  push:
+    branches: ["**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  # Lets the job prove to Selfie which repository it's in, so there's no secret to set.
+  id-token: write
+jobs:
+  # Not named `selfie`, which is the commit status's context, so a check list can tell the two apart.
+  storybook:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # What a commit reaches is what its approvals come from, so this needs all of its history.
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+      - run: npm ci
+      - uses: diffplug/selfie/.github/actions/selfie@main
